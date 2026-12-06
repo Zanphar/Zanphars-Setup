@@ -108,9 +108,10 @@ the defaults above.
 
 The suite's own files in `payload_stage/` are not sources of this repository, so
 the workflow takes them from a `payload_stage.zip` asset (a zip of the
-`payload_stage` folder) on the latest release. Attach that asset once per suite
-release; without it the workflow stops and says which asset is missing. A
-checkout that already contains `payload_stage/` is used as-is.
+`payload_stage` folder) on a release; it uses the newest release that has that
+asset. To ship a new payload, replace the asset. Without it the workflow stops
+and says the asset is missing, and a checkout that already contains
+`payload_stage/` is used as-is.
 
 ## Setup.ini branding
 

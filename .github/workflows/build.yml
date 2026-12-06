@@ -64,16 +64,24 @@ jobs:
             Write-Host "payload_stage is in the checkout; using it."
             exit 0
           }
-          $tag = gh release view --json tagName --jq .tagName 2>$null
+          $tags = gh release list --limit 20 --json tagName --jq '.[].tagName' 2>$null
+          if (-not $tags) {
+            throw "payload_stage is missing and there is no release to take it " +
+                  "from. Commit payload_stage/, or attach payload_stage.zip (a zip " +
+                  "of the payload_stage folder) to a release."
+          }
+          $tag = $null
+          foreach ($t in $tags) {
+            $names = gh release view $t --json assets --jq '.assets[].name' 2>$null
+            if (@($names) -contains 'payload_stage.zip') { $tag = $t; break }
+          }
           if (-not $tag) {
-            throw "payload_stage is missing and there is no release to take it from. " +
-                  "Commit payload_stage/, or attach payload_stage.zip (a zip of the " +
-                  "payload_stage folder) to a release."
+            throw "No release has a payload_stage.zip asset. Attach a zip of the " +
+                  "payload_stage folder to a release."
           }
           gh release download $tag --pattern payload_stage.zip --dir "$env:RUNNER_TEMP\payload"
           if ($LASTEXITCODE -ne 0) {
-            throw "Release $tag has no payload_stage.zip asset. Attach a zip of the " +
-                  "payload_stage folder to that release."
+            throw "Downloading payload_stage.zip from release $tag failed."
           }
           Expand-Archive -Path "$env:RUNNER_TEMP\payload\payload_stage.zip" `
                          -DestinationPath "$env:RUNNER_TEMP\payload\unpacked" -Force
