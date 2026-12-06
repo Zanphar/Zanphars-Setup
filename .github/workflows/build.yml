@@ -13,16 +13,22 @@ on:
 permissions:
   contents: read
 
+# A newer push supersedes the run it replaces; the cancelled run must not be
+# what publishes an older installer.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: windows-latest
 
     steps:
       - name: Check out the sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.x'
 
@@ -97,7 +103,7 @@ jobs:
         run: reb.bat
 
       - name: Upload the installer
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: zanphars-setup
           path: out/Zanphar's Setup.exe
