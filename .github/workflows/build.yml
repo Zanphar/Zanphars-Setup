@@ -49,7 +49,8 @@ jobs:
                   Sort-Object { [version]$_.Directory.Parent.Name } |
                   Select-Object -Last 1
           if (-not $mt) { throw "mt.exe was not found under $kits" }
-          "MT=$($mt.FullName)" |
+          # reb.bat keeps the quotes in the value and expands it as %MT%.
+          "MT=`"$($mt.FullName)`"" |
             Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
           "OUTDIR=$env:GITHUB_WORKSPACE\out" |
             Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
