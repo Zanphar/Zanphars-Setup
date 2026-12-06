@@ -1,0 +1,96 @@
+name: Build installer
+
+# Builds the installer from the committed sources on a Windows runner, so the
+# .exe comes out of CI instead of being checked in. The suite's own files
+# (payload_stage/) are not sources of this repository: the workflow takes them
+# from a payload_stage.zip asset on the latest release.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out the sources
+        uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Install MinGW-w64
+        id: msys2
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: false
+          install: mingw-w64-x86_64-gcc
+          path-type: inherit
+
+      - name: Put g++ and windres on PATH
+        shell: pwsh
+        run: |
+          "${{ steps.msys2.outputs.msys2-location }}\mingw64\bin" |
+            Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
+
+      - name: Find the SDK's mt.exe and set the build paths
+        shell: pwsh
+        run: |
+          $kits = "${env:ProgramFiles(x86)}\Windows Kits\10\bin"
+          $mt = Get-ChildItem "$kits\*\x64\mt.exe" -ErrorAction SilentlyContinue |
+                  Sort-Object { [version]$_.Directory.Parent.Name } |
+                  Select-Object -Last 1
+          if (-not $mt) { throw "mt.exe was not found under $kits" }
+          "MT=$($mt.FullName)" |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          "OUTDIR=$env:GITHUB_WORKSPACE\out" |
+            Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+          Write-Host "mt.exe: $($mt.FullName)"
+
+      - name: Provide the suite payload
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if (Test-Path payload_stage) {
+            Write-Host "payload_stage is in the checkout; using it."
+            exit 0
+          }
+          $tag = gh release view --json tagName --jq .tagName 2>$null
+          if (-not $tag) {
+            throw "payload_stage is missing and there is no release to take it from. " +
+                  "Commit payload_stage/, or attach payload_stage.zip (a zip of the " +
+                  "payload_stage folder) to a release."
+          }
+          gh release download $tag --pattern payload_stage.zip --dir "$env:RUNNER_TEMP\payload"
+          if ($LASTEXITCODE -ne 0) {
+            throw "Release $tag has no payload_stage.zip asset. Attach a zip of the " +
+                  "payload_stage folder to that release."
+          }
+          Expand-Archive -Path "$env:RUNNER_TEMP\payload\payload_stage.zip" `
+                         -DestinationPath "$env:RUNNER_TEMP\payload\unpacked" -Force
+          $stage = "$env:RUNNER_TEMP\payload\unpacked\payload_stage"
+          if (-not (Test-Path $stage)) { $stage = "$env:RUNNER_TEMP\payload\unpacked" }
+          Move-Item -Path $stage -Destination payload_stage
+          $files = (Get-ChildItem payload_stage -Recurse -File).Count
+          Write-Host "payload_stage: $files files from $tag"
+
+      - name: Build
+        shell: cmd
+        run: reb.bat
+
+      - name: Upload the installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: zanphars-setup
+          path: out/Zanphar's Setup.exe
+          if-no-files-found: error
+          retention-days: 30

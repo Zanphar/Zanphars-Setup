@@ -2,7 +2,9 @@
 setlocal
 cd /d "%~dp0"
 
-set MT="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
+rem CI sets MT and OUTDIR; unset, these defaults are this machine's.
+if not defined MT set MT="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
+if not defined OUTDIR set OUTDIR=C:\Users\Bored\Desktop\Projects
 
 echo [1/11] Packing payload.bin...
 python pack.py
@@ -49,7 +51,8 @@ python check_branding.py "Zanphar's Setup.exe"
 if errorlevel 1 goto :fail
 
 echo [11/11] Moving output...
-move /Y "Zanphar's Setup.exe" "C:\Users\Bored\Desktop\Projects\Zanphar's Setup.exe"
+if not exist "%OUTDIR%" mkdir "%OUTDIR%"
+move /Y "Zanphar's Setup.exe" "%OUTDIR%\Zanphar's Setup.exe"
 if errorlevel 1 goto :fail
 
 echo Build completed successfully.

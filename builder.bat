@@ -2,7 +2,8 @@
 setlocal
 cd /d "%~dp0"
 
-set MT="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
+rem reb.bat passes MT down; unset, this is this machine's SDK.
+if not defined MT set MT="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
 
 echo Compiling resources...
 windres builder.rc -O coff -o builder.res

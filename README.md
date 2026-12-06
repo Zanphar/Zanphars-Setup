@@ -97,6 +97,21 @@ The three C++ checks are harnesses that `#include` the real `installer.cpp` /
 `uninstaller.cpp`, so they exercise the shipping code rather than a copy of the
 rules.
 
+### Continuous integration
+
+`.github/workflows/build.yml` runs `reb.bat` on a `windows-latest` runner on
+every push to `main` (and on demand) and uploads `Zanphar's Setup.exe` as the
+`zanphars-setup` artifact, so the binaries come out of the committed code
+instead of being checked in. The workflow installs MinGW-w64 and Python, locates
+the SDK's `mt.exe`, and hands `MT` and `OUTDIR` to `reb.bat`; locally both keep
+the defaults above.
+
+The suite's own files in `payload_stage/` are not sources of this repository, so
+the workflow takes them from a `payload_stage.zip` asset (a zip of the
+`payload_stage` folder) on the latest release. Attach that asset once per suite
+release; without it the workflow stops and says which asset is missing. A
+checkout that already contains `payload_stage/` is used as-is.
+
 ## Setup.ini branding
 
 All user-visible wording and the default install folder live in **`Setup.ini`**
