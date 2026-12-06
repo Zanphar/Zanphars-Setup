@@ -29,7 +29,10 @@ if errorlevel 1 goto :fail
 echo [6/11] Compiling uninstaller stub...
 windres uninstaller.rc -O coff -o uninstaller_stub.res
 if errorlevel 1 goto :fail
-g++ -O2 -s -mwindows -municode -static-libgcc -static-libstdc++ uninstaller.cpp uninstaller_stub.res -o uninstaller_stub.exe -lcomctl32 -lshell32 -lole32 -luuid -ladvapi32
+rem -static, not just -static-libgcc/-static-libstdc++: the runtime pulls in
+rem libwinpthread-1.dll, which Windows does not ship, so the exe would not start
+rem on a machine without MinGW.
+g++ -O2 -s -mwindows -municode -static uninstaller.cpp uninstaller_stub.res -o uninstaller_stub.exe -lcomctl32 -lshell32 -lole32 -luuid -ladvapi32
 if errorlevel 1 goto :fail
 %MT% -manifest app.manifest -outputresource:"uninstaller_stub.exe;#1"
 if errorlevel 1 goto :fail
@@ -39,7 +42,8 @@ windres installer.rc -O coff -o installer.res
 if errorlevel 1 goto :fail
 
 echo [8/11] Compiling installer...
-g++ -O2 -mwindows -municode -static-libgcc -static-libstdc++ installer.cpp installer.res -o "Zanphar's Setup.exe" -lcomctl32 -lshell32 -lole32 -loleaut32 -luuid -ladvapi32 -lcomdlg32 -lshlwapi
+rem -static for the same reason as the uninstaller stub above.
+g++ -O2 -mwindows -municode -static installer.cpp installer.res -o "Zanphar's Setup.exe" -lcomctl32 -lshell32 -lole32 -loleaut32 -luuid -ladvapi32 -lcomdlg32 -lshlwapi
 if errorlevel 1 goto :fail
 
 echo [9/11] Embedding UAC manifest...
