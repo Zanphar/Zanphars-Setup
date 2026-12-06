@@ -1,0 +1,8 @@
+# Build outputs -- reb.bat regenerates all of these
+*.res
+*.exe
+payload.bin
+payload_stage/
+
+# Local tooling state
+.freebuff/

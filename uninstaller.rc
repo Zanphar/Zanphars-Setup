@@ -1,0 +1,2 @@
+#define IDI_APPICON 201
+IDI_APPICON ICON "app.ico"

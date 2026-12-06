@@ -1,0 +1,50 @@
+# Expected payload content: one file per line, path and unpacked size in
+# bytes, separated by a tab. check_payload.py fails when payload.bin stops
+# matching this list, so a payload that silently loses (or gains) files is
+# caught. To accept the current payload: python check_payload.py --update
+CHANGES.MD	859
+GameTCP/gamerTCP.exe	542208
+LICENSE.MD	1620
+NOTICES.MD	189
+NVIDIA Broadcast/CHANGES.md	22250
+NVIDIA Broadcast/GTXBroadcast-cli.exe	835530
+NVIDIA Broadcast/GTXBroadcast.exe	4399828
+NVIDIA Broadcast/LICENSE	1177
+NVIDIA Broadcast/LICENSE.md	1895
+NVIDIA Broadcast/README-PORTABLE.txt	2592
+NVIDIA Broadcast/README.md	6499
+NVIDIA Broadcast/ZanpharVcam.dll	1029657
+NVIDIA Broadcast/ZanpharVcamMF.dll	1053866
+NVIDIA Broadcast/docs/CONNECT_APPS.md	15030
+NVIDIA Broadcast/docs/VERIFY.md	5414
+NVIDIA Broadcast/docs/VIRTUAL_DEVICES.md	4905
+NVIDIA Broadcast/mf_register.exe	724960
+NVIDIA Broadcast/models/README.md	1024
+NVIDIA Broadcast/models/face.onnx	418437
+NVIDIA Broadcast/models/person.onnx	462338
+NVIDIA Broadcast/onnxruntime.dll	12418080
+OSDMic/OSDVolume.exe	1422934
+README.MD	725
+Statigen/statigen-studio.exe	4709620
+Statihlp/Statihlp.exe	3688720
+ZanTV/Qt6Core.dll	6159496
+ZanTV/Qt6Gui.dll	9285768
+ZanTV/Qt6Network.dll	1755784
+ZanTV/Qt6Svg.dll	528520
+ZanTV/Qt6Widgets.dll	6500488
+ZanTV/imageformats/qgif.dll	47752
+ZanTV/imageformats/qico.dll	46216
+ZanTV/imageformats/qjpeg.dll	575624
+ZanTV/imageformats/qsvg.dll	39048
+ZanTV/licenses/Apache-2.0.txt	11358
+ZanTV/licenses/GPL-2.0.txt	17984
+ZanTV/licenses/GPL-3.0.txt	35147
+ZanTV/licenses/LGPL-2.1.txt	26419
+ZanTV/licenses/LGPL-3.0.txt	7652
+ZanTV/licenses/LicenseRef-Qt-Commercial.txt	462
+ZanTV/licenses/Qt-GPL-exception-1.0.txt	965
+ZanTV/licenses/README.md	3439
+ZanTV/platforms/qwindows.dll	907912
+ZanTV/zantv-gui.exe	822784
+Zanbar/ZanBar.exe	1880200
+Zanphar's WinSuite/ZanpharsWinSuite.exe	2667476

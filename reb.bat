@@ -1,0 +1,63 @@
+@echo off
+setlocal
+cd /d "%~dp0"
+
+set MT="C:\Program Files (x86)\Windows Kits\10\bin\10.0.26100.0\x64\mt.exe"
+
+echo [1/11] Packing payload.bin...
+python pack.py
+if errorlevel 1 goto :fail
+
+echo [2/11] Checking payload content and unpacking...
+python check_payload.py --no-pack
+if errorlevel 1 goto :fail
+
+echo [3/11] Checking document selection...
+python check_docs.py --no-pack
+if errorlevel 1 goto :fail
+
+echo [4/11] Checking uninstaller file removal...
+python check_uninstaller.py
+if errorlevel 1 goto :fail
+
+echo [5/11] Compiling Setup.ini Builder...
+call "%~dp0builder.bat"
+if errorlevel 1 goto :fail
+
+echo [6/11] Compiling uninstaller stub...
+windres uninstaller.rc -O coff -o uninstaller_stub.res
+if errorlevel 1 goto :fail
+g++ -O2 -s -mwindows -municode -static-libgcc -static-libstdc++ uninstaller.cpp uninstaller_stub.res -o uninstaller_stub.exe -lcomctl32 -lshell32 -lole32 -luuid -ladvapi32
+if errorlevel 1 goto :fail
+%MT% -manifest app.manifest -outputresource:"uninstaller_stub.exe;#1"
+if errorlevel 1 goto :fail
+
+echo [7/11] Compiling resources...
+windres installer.rc -O coff -o installer.res
+if errorlevel 1 goto :fail
+
+echo [8/11] Compiling installer...
+g++ -O2 -mwindows -municode -static-libgcc -static-libstdc++ installer.cpp installer.res -o "Zanphar's Setup.exe" -lcomctl32 -lshell32 -lole32 -loleaut32 -luuid -ladvapi32 -lcomdlg32 -lshlwapi
+if errorlevel 1 goto :fail
+
+echo [9/11] Embedding UAC manifest...
+%MT% -manifest app.manifest -outputresource:"Zanphar's Setup.exe;#1"
+if errorlevel 1 goto :fail
+
+echo [10/11] Checking embedded branding...
+python check_branding.py "Zanphar's Setup.exe"
+if errorlevel 1 goto :fail
+
+echo [11/11] Moving output...
+move /Y "Zanphar's Setup.exe" "C:\Users\Bored\Desktop\Projects\Zanphar's Setup.exe"
+if errorlevel 1 goto :fail
+
+echo Build completed successfully.
+goto :end
+
+:fail
+echo Build failed - nothing was published.
+exit /b 1
+
+:end
+endlocal

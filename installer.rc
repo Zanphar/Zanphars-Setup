@@ -1,0 +1,9 @@
+#define IDR_PAYLOAD 101
+#define IDI_APPICON 201
+#define IDR_SETUP_INI 102
+#define IDR_UNINSTALLER 103
+1 RT_MANIFEST "app.manifest"
+IDR_PAYLOAD RCDATA "payload.bin"
+IDI_APPICON ICON "app.ico"
+IDR_SETUP_INI RCDATA "Setup.ini"
+IDR_UNINSTALLER RCDATA "uninstaller_stub.exe"
